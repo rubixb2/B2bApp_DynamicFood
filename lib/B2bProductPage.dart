@@ -1189,7 +1189,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Barkod'),
+        title: const Text('Barcode'),
         backgroundColor: Colors.white,
         // Geri butonu otomatik gelir.
       ),

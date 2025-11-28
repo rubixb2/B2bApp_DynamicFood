@@ -57,7 +57,7 @@ class _B2bMainPageState extends State<B2bMainPage> {
             color: Colors.black, // AppBar rengine göre ayarlayın
           ),
           onPressed: _onBarcodeButtonPressed, // Bu metot zaten _B2bMainPageState'de tanımlı
-          tooltip: 'Barkod Tara',
+          tooltip: 'Barcode',
         ),
       );
     }
