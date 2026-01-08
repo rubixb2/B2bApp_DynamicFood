@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../B2bProductDetailPage.dart';
+import '../B2bProductVariantPage.dart';
 import '../helpers/FlushBar.dart';
 import '../helpers/SessionManager.dart';
 import '../helpers/Strings.dart';
@@ -81,21 +82,28 @@ class _ProductCardState extends State<ProductCard> {
 
   @override
   Widget build(BuildContext context) {
-    // Sepette olup olmadığını kontrol et
+    // Sepet verilerini Provider'dan al
     final cartState = Provider.of<CartState>(context);
     final cartCounts = cartState.cartCounts;
     final cartItem = cartCounts.firstWhere(
           (item) => item.productId == widget.product.id,
       orElse: () => CartCountResponseModel(productId: -1, count: 0),
     );
+
     _cartQuantity = cartItem.count;
     bool isInCart = _cartQuantity > 0;
+    bool hasVariant = widget.product.hasVariant;
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
+          !hasVariant
+              ? MaterialPageRoute(
             builder: (context) => B2bProductDetailPage(product: widget.product),
+          )
+              : MaterialPageRoute(
+            builder: (context) => B2bProductVariantPage(product: widget.product),
           ),
         );
       },
@@ -109,118 +117,141 @@ class _ProductCardState extends State<ProductCard> {
         ),
         child: Stack(
           children: [
+            // MainAxisSize.min: İçerik bittiği yerde kartın yüksekliği durur (Grid izin verdiği ölçüde)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    Spacer(),
-                    Container(
-                      height: 120,
-                      decoration: BoxDecoration(
-                        borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(8)),
-                        color: Colors.grey[200],
+                const SizedBox(height: 10),
+                // Ürün Görseli
+                Center(
+                  child: Container(
+                    height: 120,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.grey[100],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.network(
+                        widget.product.imageUrl,
+                        fit: BoxFit.contain, // Mobilyalar için contain daha düzgün durur
+                        errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 40),
                       ),
-                      child: ClipRRect(
-                        borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(8)),
-                        child: Image.network(
-                          widget.product.imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Placeholder(),
+                    ),
+                  ),
+                ),
+                // Ürün İsmi
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
+                  child: Text(
+                    widget.product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                // Fiyat Bilgisi
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        '$_currency${widget.product.taxedPrice?.toStringAsFixed(2) ?? '0.00'}',
+                        style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.green,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 8),
+                      if (!hasVariant)
+                      Text(
+                        'pcs- $_currency${widget.product.unitPrice?.toStringAsFixed(2) ?? '0.00'}',
+                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      ) else Spacer(),
+                    ],
+                  ),
+                ),
+
+                // DEĞİŞİKLİK BURADA: Varyant yoksa miktar ve buton alanını göster
+                if (!hasVariant) ...[
+                  const Spacer(), // Sadece varyant yoksa alt tarafı it
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      children: [
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.orange,
+                            minimumSize: const Size(double.infinity, 36),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                          ),
+                          onPressed: () => _addToCart(widget.product.id, quantity),
+                          child: Text(Strings.addCart),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.remove_circle_outline, size: 28),
+                              onPressed: () {
+                                if (quantity > 1) setState(() => quantity--);
+                              },
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey[300]!),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(quantity.toString()),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.add_circle_outline, size: 28),
+                              onPressed: () => setState(() => quantity++),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else ...[
+                  // Varyant Varsa: Alt boşluğu kapatmak için "Seçenekleri Gör" butonu
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: Colors.blue.shade700),
+                        minimumSize: const Size(double.infinity, 36),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => B2bProductVariantPage(product: widget.product),
+                          ),
+                        );
+                      },
+                      // Strings dosyanızdan dile duyarlı veriyi çekiyoruz
+                      child: Text(
+                        Strings.viewOptions ?? "Seçenekleri Gör",
+                        style: TextStyle(
+                          color: Colors.blue.shade700,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
                         ),
                       ),
                     ),
-                    Spacer(),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(6.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.product.name,
-                        maxLines: 3,
-                        style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
-                      ),
-                    ],
                   ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            '$_currency${widget.product.taxedPrice?.toStringAsFixed(2) ?? '0.00'}',
-                            style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.green,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          Spacer(),
-                          Text(
-                            'pcs- $_currency${widget.product.unitPrice?.toStringAsFixed(2) ?? '0.00'}',
-                            style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.green,
-                                fontWeight: FontWeight.normal),
-                          ),
-                        ],
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.orange,
-                          minimumSize: const Size(double.infinity, 36),
-                        ),
-                        onPressed: () => _addToCart(widget.product.id, quantity),
-                        child: Text(Strings.addCart),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.remove_circle_outline, size: 34),
-                            onPressed: () {
-                              setState(() {
-                                if (quantity > 1) quantity--;
-                              });
-                            },
-                          ),
-                          Container(
-                            padding:
-                            const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              quantity.toString(),
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.add_circle_outline_outlined, size: 34),
-                            onPressed: () {
-                              setState(() {
-                                quantity++;
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                ],
               ],
             ),
+            // Sepet Badge
             if (isInCart)
               Positioned(
                 top: 8,
@@ -232,16 +263,13 @@ class _ProductCardState extends State<ProductCard> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.shopping_cart, color: Colors.white, size: 14),
+                      const Icon(Icons.shopping_cart, color: Colors.white, size: 12),
                       const SizedBox(width: 4),
                       Text(
                         '$_cartQuantity',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

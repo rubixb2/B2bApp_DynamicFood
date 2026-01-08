@@ -15,6 +15,8 @@ class ProductsResponseModel {
   final double taxedPrice;
   final String taxedPriceText;
   final String description;
+  final bool hasVariant;
+  final int templateProductId;
   final int palletCount;
 
   ProductsResponseModel({
@@ -35,6 +37,8 @@ class ProductsResponseModel {
     required this.taxedPriceText,
     required this.palletCount,
     required this.description,
+    required this.hasVariant,
+    required this.templateProductId,
   });
 
   factory ProductsResponseModel.fromJson(Map<String, dynamic> json) {
@@ -56,6 +60,8 @@ class ProductsResponseModel {
       taxedPriceText: json['taxed_price_text'],
       palletCount: json['pallet_count'],
       description: json['description'],
+      hasVariant: json['has_variant'],
+      templateProductId: json['product_templateId'],
     );
   }
 }

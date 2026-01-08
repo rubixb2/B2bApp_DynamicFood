@@ -3,9 +3,12 @@ import 'package:http/http.dart' as http;
 
 import '../helpers/SessionManager.dart';
 import '../models/product/ProductsResponseModel.dart';
+import '../models/product/VariantResponseModel.dart';
 
 class ProductService {
   final String apiUrl = SessionManager().baseUrl+'B2bSale/productList';
+
+
 
   Future<List<ProductsResponseModel>> fetchProducts({
     required String sessionId,
@@ -48,5 +51,33 @@ class ProductService {
     } else {
       throw 'Failed to load products';
     }
+  }
+
+
+  Future<List<VariantResponseModel>> fetchProductVariants({
+    required String sessionId,
+    required int productTemplateId,
+    int priceListId = 1,
+  }) async {
+    final response = await http.post(
+      Uri.parse(SessionManager().baseUrl + 'B2bSale/GetProductVariants'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'sessionId': sessionId,
+        'ProductTemplateId': productTemplateId,
+        'PriceListId': priceListId,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data['Control'] == 1) {
+        return (data['Data'] as List)
+            .map((v) => VariantResponseModel.fromJson(v))
+            .toList();
+      }
+      throw data['Message'] ?? "Hata oluştu";
+    }
+    throw 'Sunucu hatası';
   }
 }

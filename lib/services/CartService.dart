@@ -20,6 +20,7 @@ class CartService {
   //final String _createCartUrl = SessionManager().baseUrl+'cart/create';
   final String _createCartUrl = SessionManager().baseUrl+'B2bSale/CreateCart';
   final String _addToCartUrl = SessionManager().baseUrl+'B2bSale/AddProduct';
+  final String _addVariantToCartUrl = SessionManager().baseUrl+'B2bSale/AddVariantProduct';
   final String _getCustomerListUrl =
       SessionManager().baseUrl+'customers/droplist';
   final String _updateProductUrl =
@@ -178,6 +179,50 @@ class CartService {
         final data = jsonDecode(response.body);
         if (data['Control'] == 1) {
          // var jsonData = data['Data']['CartProduct'];
+          /* final cartProduct = CartProductModel.fromJson(jsonData);
+          return cartProduct;*/
+          return true;
+        } else {
+          var msg = data['Message'];
+          throw Exception(msg);
+        }
+      } else {
+        throw Exception('Failed to add product to cart');
+      }
+    } catch (e) {
+      print('Error adding product to cart: $e');
+      return false;
+    }
+  }
+  Future<bool> addVariantToCart({
+    required String sessionId,
+    required int cartId,
+    required int productId,
+    required int pieceQty,
+    required int boxQty,
+    required double price,
+    required String name,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse(_addVariantToCartUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'sessionId': sessionId,
+          'cartId': cartId,
+          'productId': productId,
+          'BoxQuantity': boxQty,
+          'PieceQuantity': pieceQty,
+          'Price': price,
+          'Name': name,
+
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['Control'] == 1) {
+          // var jsonData = data['Data']['CartProduct'];
           /* final cartProduct = CartProductModel.fromJson(jsonData);
           return cartProduct;*/
           return true;

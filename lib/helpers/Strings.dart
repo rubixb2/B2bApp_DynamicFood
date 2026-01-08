@@ -261,6 +261,12 @@ class Strings {
       'Total',
       'Totaal'
   );
+  static String get viewOptions => _byLang(
+      'View Options',
+      'Seçenekleri Gör',
+      'Optionen anzeigen',
+      'Bekijk opties'
+  );
   static String get orderSuccess => _byLang(
       'Your order was successful!',
       'Siparişiniz başarıyla oluşturuldu!',

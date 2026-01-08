@@ -39,4 +39,19 @@ class CartState extends ChangeNotifier {
       await fetchCartCounts(); // Başarılı olursa veriyi yenile
     }
   }
+  Future<void> addVariantToCart(int productId, int quantity,double price,String name) async {
+    // Sepete ekleme API çağrısı
+    final success = await _cartService.addVariantToCart(
+      productId: productId,
+      sessionId: SessionManager().sessionId ?? '',
+      cartId: SessionManager().cartId ?? 0,
+      pieceQty: 0,
+      boxQty: quantity,
+      price: price,
+      name: name,
+    );
+    if (success) {
+      await fetchCartCounts(); // Başarılı olursa veriyi yenile
+    }
+  }
 }

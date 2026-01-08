@@ -16,6 +16,7 @@ import 'package:provider/provider.dart';
 import 'B2bCategoriesPage.dart';
 import 'B2bCategoryDetailPage.dart';
 import 'B2bProductDetailPage.dart';
+import 'B2bProductVariantPage.dart';
 import 'B2bShoppingCartPage.dart';
 import 'helpers/FlushBar.dart';
 import 'helpers/Strings.dart';
@@ -378,7 +379,7 @@ class _B2bProductPageState extends State<B2bProductPage> {
                       : SliverGrid(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
-                      childAspectRatio: 0.58,
+                      childAspectRatio: 0.60,
                       crossAxisSpacing: 8,
                       mainAxisSpacing: 8,
                     ),
@@ -436,10 +437,12 @@ class _B2bProductPageState extends State<B2bProductPage> {
                           if (product.id != null) {
                             Navigator.push(
                               context,
+                              product.hasVariant == false ?
                               MaterialPageRoute(
-                                builder: (context) => B2bProductDetailPage(
-                                  product: product,
-                                ),
+                                builder: (context) => B2bProductDetailPage(product: product),
+                              ) :
+                              MaterialPageRoute(
+                                builder: (context) => B2bProductVariantPage(product: product),
                               ),
                             );
                           }
@@ -751,10 +754,12 @@ class _B2bProductPageState extends State<B2bProductPage> {
       // Ürün bulunursa detay sayfasına yönlendir
       Navigator.push(
         context,
+        product.hasVariant == false ?
         MaterialPageRoute(
-          builder: (context) => B2bProductDetailPage(
-            product: product,
-          ),
+          builder: (context) => B2bProductDetailPage(product: product),
+        ) :
+        MaterialPageRoute(
+          builder: (context) => B2bProductVariantPage(product: product),
         ),
       );
     } catch (e) {
