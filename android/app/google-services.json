@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:578087390809:android:58562ae3221d2695b56b48",
+        "android_client_info": {
+          "package_name": "com.rubixb2.b2bappBSS"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWIjUEl8b4C7HBp-Lk62Jv3PX5yDaglwo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:578087390809:android:d8583f01820f8882b56b48",
         "android_client_info": {
           "package_name": "com.rubixb2.b2bappDynamicFood"
