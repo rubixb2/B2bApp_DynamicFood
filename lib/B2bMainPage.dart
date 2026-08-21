@@ -127,7 +127,7 @@ class _B2bMainPageState extends State<B2bMainPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dynamic Food'),
+        title: const Text('BSS'),
 
         // 🎯 ACTIONS LİSTESİNİ KOŞULLU METOTLA OLUŞTURUYORUZ
         actions: _buildAppBarActions(),

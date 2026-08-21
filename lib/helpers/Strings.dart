@@ -596,6 +596,31 @@ class Strings {
       'Accueil',
       'Home'
   );
+  static String get stockWarning => _byLang(
+      'Please get information from the center for stock.', // English
+      'Stok için merkezden bilgi alınız.', // Turkish
+      'Veuillez obtenir des informations du centre pour le stock.', // French
+      'Neem contact op met het centrum voor voorraadinformatie.' // Dutch
+  );
+  // ... (diğer getter'lar)
+
+  static String get productNoteLabel => _byLang(
+      'Your note regarding the product (optional)', // English
+      'Ürünle ilgili notunuz (isteğe bağlı)', // Turkish
+      'Votre note concernant le produit (facultatif)', // French
+      'Uw opmerking over het product (optioneel)' // Dutch
+  );
+
+  static String get productNoteHint => _byLang(
+      'e.g. Delivery address...', // English
+      'Örn: Teslimat adresi...', // Turkish
+      'par exemple : Adresse de livraison...', // French
+      'bijv. Afleveradres...' // Dutch
+  );
+
+  // ... (diğer getter'lar)
+
+
 
   // SignUpScreen strings
   static String get createAccount => _byLang(

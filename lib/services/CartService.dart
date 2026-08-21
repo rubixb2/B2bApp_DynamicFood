@@ -202,6 +202,7 @@ class CartService {
     required int boxQty,
     required double price,
     required String name,
+    required String? note,
   }) async {
     try {
       final response = await http.post(
@@ -215,6 +216,7 @@ class CartService {
           'PieceQuantity': pieceQty,
           'Price': price,
           'Name': name,
+          'Note': note,
 
         }),
       );

@@ -34,7 +34,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dynamic Food'),
+        title: const Text(' Food'),
         backgroundColor: Colors.lightBlue,
       ),
       drawer: Drawer(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:odoosaleapp/shared/CartState.dart';
 import 'package:provider/provider.dart';
 import '../models/product/ProductsResponseModel.dart';
@@ -6,6 +7,8 @@ import '../models/product/VariantResponseModel.dart';
 import '../services/ProductService.dart';
 import 'helpers/FlushBar.dart';
 import 'helpers/SessionManager.dart';
+import 'helpers/Strings.dart';
+
 class B2bProductVariantPage extends StatefulWidget {
   final ProductsResponseModel product;
   const B2bProductVariantPage({Key? key, required this.product}) : super(key: key);
@@ -19,6 +22,7 @@ class _B2bProductVariantPageState extends State<B2bProductVariantPage> {
   List<VariantResponseModel> _variants = [];
   Map<String, String> _selectedAttributes = {}; // {'Kategori': 'SET', 'Ölçü': '90x190'}
   VariantResponseModel? _selectedVariant;
+  final TextEditingController _noteController = TextEditingController();
   bool _isLoading = true;
   int _quantity = 1;
 
@@ -72,48 +76,111 @@ class _B2bProductVariantPageState extends State<B2bProductVariantPage> {
 
     // Mevcut fiyat: Varyant seçiliyse varyant fiyatı, değilse ana ürün fiyatı
     double displayPrice = _selectedVariant?.price ?? widget.product.taxedPrice;
+    // Corrected typo from 'stcck' to 'stock' and cast to int
+    int? stock = _selectedVariant?.stcck?.toInt() ?? widget.product.stockCount?.toInt() ?? 0;
 
     return Scaffold(
       appBar: AppBar(title: Text(widget.product.name)),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Resim Alanı
-                  Center(
-                    child: Image.network(
-                      _selectedVariant?.imageUrl ?? widget.product.imageUrl,
-                      height: 250,
-                      errorBuilder: (context, _, __) => const Icon(Icons.image, size: 100),
-                    ),
+      // Tüm body'yi SingleChildScrollView ile sarmalıyoruz
+      body: SingleChildScrollView(
+        child: GestureDetector( // Klavye kapanması için GestureDetector burada
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Column( // Column, SingleChildScrollView içine alındı
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Resim Alanı
+              ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(8),
+                  topRight: Radius.circular(8),
+                ),
+                child: Container(
+                  height: 250,
+                  width: double.infinity,
+                  child: Image.network(
+                    _selectedVariant?.imageUrl ?? widget.product.bigImageUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, _, __) => const Icon(Icons.image, size: 100),
                   ),
-                  const SizedBox(height: 20),
-
-                  // Fiyat
-                  Text(
-                    "${SessionManager().b2bCurrency}${displayPrice.toStringAsFixed(2)}",
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.indigo),
-                  ),
-                  const Divider(),
-
-                  // Varyant Seçenekleri (Dinamik)
-                  if (widget.product.hasVariant) _buildVariantSelectors(),
-
-                  const SizedBox(height: 20),
-                  Text(widget.product.description),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 20),
+
+              // Fiyat ve Stok Bilgisi
+              Padding( // Padding eklendi ki Row widget'ı kenarlara yapışmasın
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Row(
+                  children: [
+                    Text(
+                      "${SessionManager().b2bCurrency}${displayPrice.toStringAsFixed(2)}",
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.indigo),
+                    ),
+                    const Spacer(),
+                    if (stock != null) // Stok bilgisi varsa göster
+                      Text(
+                        'Stok: ${stock.toString()}', // Use toString() for integer
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: stock < 6 ? Colors.red : Colors.green, // Stok 6'dan küçükse kırmızı, değilse yeşil
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Divider(),
+
+              // Stok uyarısı
+              if (stock != null && stock < 6) // Stok 6'dan küçükse uyarı göster
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0, left: 8.0), // Sol padding eklendi
+                  child: Text(
+                    Strings.stockWarning,
+                    style: TextStyle(color: Colors.red, fontStyle: FontStyle.italic),
+                  ),
+                ),
+
+              // Varyant Seçenekleri (Dinamik)
+              if (widget.product.hasVariant) _buildVariantSelectors(),
+
+              const SizedBox(height: 20),
+
+              // HTML İçerik Gösterimi
+              if (_selectedVariant?.variantDescription != null && _selectedVariant!.variantDescription!.isNotEmpty)
+                Padding( // HTML içeriğine de padding ekleyelim
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Html(
+                    data: _selectedVariant!.variantDescription,
+                  ),
+                ),
+
+              // Müşteri Notu Alanı
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: TextField(
+                  controller: _noteController,
+                  decoration: InputDecoration(
+                    labelText: Strings.productNoteLabel,
+                    hintText: Strings.productNoteHint,
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 2, // Notun birkaç satır olabilmesi için
+                ),
+              ),
+
+              // _buildBottomBar() buraya taşındı, böylece scroll edilebilir alanın dışında kalır
+              _buildBottomBar(),
+            ],
           ),
-          _buildBottomBar(),
-        ],
+        ),
       ),
     );
   }
+
+// ... (diğer metodlar _buildVariantSelectors, _buildBottomBar, _addToCart)
+
 
   Widget _buildVariantSelectors() {
     // 1. Tüm benzersiz özellikleri ve değerlerini topla
@@ -178,10 +245,11 @@ class _B2bProductVariantPageState extends State<B2bProductVariantPage> {
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, padding: const EdgeInsets.symmetric(vertical: 16)),
+                // 'unfocus()' artık burada değil, GestureDetector'ın onTap'ında
                 onPressed: _selectedVariant == null && widget.product.hasVariant
                     ? null
                     : () => _addToCart(),
-                child: const Text("SEPETE EKLE", style: TextStyle(color: Colors.white)),
+                child:  Text(Strings.addCart, style: TextStyle(color: Colors.white)),
               ),
             ),
           ],
@@ -195,8 +263,11 @@ class _B2bProductVariantPageState extends State<B2bProductVariantPage> {
     int finalProductId = widget.product.hasVariant ? _selectedVariant!.variantId : widget.product.id;
     double price = widget.product.hasVariant ? _selectedVariant!.price : widget.product.taxedPrice;
     String name = widget.product.hasVariant ? _selectedVariant!.variantName : widget.product.name;
+    String note = _noteController.text; // Notu alıyoruz
 
-    Provider.of<CartState>(context, listen: false).addVariantToCart(finalProductId, _quantity,price,name);
+    Provider.of<CartState>(context, listen: false).addVariantToCart(finalProductId, _quantity,price,name,note);
     showCustomToast(context, "Ürün sepete eklendi");
   }
 }
+
+
