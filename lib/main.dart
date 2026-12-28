@@ -34,7 +34,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dynamic Food',
+      title: 'BSS',
       debugShowCheckedModeBanner: false,
       theme: B2BTheme.lightTheme,
       home: const SplashPage(),

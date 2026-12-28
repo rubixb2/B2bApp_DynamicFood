@@ -39,7 +39,7 @@ class CartState extends ChangeNotifier {
       await fetchCartCounts(); // Başarılı olursa veriyi yenile
     }
   }
-  Future<void> addVariantToCart(int productId, int quantity,double price,String name) async {
+  Future<void> addVariantToCart(int productId, int quantity,double price,String name,String? note) async {
     // Sepete ekleme API çağrısı
     final success = await _cartService.addVariantToCart(
       productId: productId,
@@ -49,6 +49,7 @@ class CartState extends ChangeNotifier {
       boxQty: quantity,
       price: price,
       name: name,
+      note: note,
     );
     if (success) {
       await fetchCartCounts(); // Başarılı olursa veriyi yenile

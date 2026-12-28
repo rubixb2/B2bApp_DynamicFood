@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
 
 import '../B2bProductDetailPage.dart';
@@ -14,27 +15,32 @@ import 'CartState.dart';
 class ProductCard extends StatefulWidget {
   final ProductsResponseModel product;
   final CartService _cartService = CartService();
-  final List<CartCountResponseModel> cartCounts; // Yeni: Sepet verileri
-  final void Function() onAddToCart; // Yeni callback
+  final List<CartCountResponseModel> cartCounts;
+  final void Function() onAddToCart;
 
-  ProductCard({Key? key, required this.product, required this.cartCounts,required this.onAddToCart});
+  ProductCard({
+    Key? key,
+    required this.product,
+    required this.cartCounts,
+    required this.onAddToCart,
+  }) : super(key: key);
 
   @override
   _ProductCardState createState() => _ProductCardState();
-
 }
 
 class _ProductCardState extends State<ProductCard> {
-  int quantity = 1; // Moved quantity to State class
-  double _cartQuantity = 0; // Moved quantity to State class
+  int quantity = 1;
+  double _cartQuantity = 0;
   String _currency = '€';
 
   @override
   void initState() {
+    super.initState();
     _updateCartQuantity();
     _currency = SessionManager().b2bCurrency;
   }
-  // Yeni Metot: Sepetteki ürün miktarını bulur
+
   void _updateCartQuantity() {
     final cartItem = widget.cartCounts.firstWhere(
           (item) => item.productId == widget.product.id,
@@ -47,17 +53,7 @@ class _ProductCardState extends State<ProductCard> {
 
   Future<void> _addToCart(int id, int qty) async {
     try {
-    /*  final response = await widget._cartService.addToCart(
-        sessionId: SessionManager().sessionId ?? '',
-        cartId: SessionManager().cartId ?? 0,
-        productId: id,
-        pieceQty: 0,
-        boxQty: qty,
-      );*/
-
-      //if (response)/**/
-      if (true)
-      {
+      if (true) {
         Provider.of<CartState>(context, listen: false).addToCart(
           widget.product.id,
           quantity,
@@ -65,24 +61,18 @@ class _ProductCardState extends State<ProductCard> {
         setState(() {
           quantity = 1;
         });
-       // widget.onAddToCart();
         showCustomToast(context, Strings.productAddedToCart);
         _updateCartQuantity();
-
-
       } else {
         showCustomErrorToast(context, Strings.failedToAddProduct);
-
       }
     } catch (e) {
       showCustomErrorToast(context, '${Strings.generalError}: ${e.toString()}');
-
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Sepet verilerini Provider'dan al
     final cartState = Provider.of<CartState>(context);
     final cartCounts = cartState.cartCounts;
     final cartItem = cartCounts.firstWhere(
@@ -117,10 +107,9 @@ class _ProductCardState extends State<ProductCard> {
         ),
         child: Stack(
           children: [
-            // MainAxisSize.min: İçerik bittiği yerde kartın yüksekliği durur (Grid izin verdiği ölçüde)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: MainAxisSize.max, // Düzgün dikey hizalama için
               children: [
                 const SizedBox(height: 10),
                 // Ürün Görseli
@@ -136,8 +125,9 @@ class _ProductCardState extends State<ProductCard> {
                       borderRadius: BorderRadius.circular(8),
                       child: Image.network(
                         widget.product.imageUrl,
-                        fit: BoxFit.contain, // Mobilyalar için contain daha düzgün durur
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported, size: 40),
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.image_not_supported, size: 40),
                       ),
                     ),
                   ),
@@ -152,33 +142,34 @@ class _ProductCardState extends State<ProductCard> {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
-                // Fiyat Bilgisi
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        '$_currency${widget.product.taxedPrice?.toStringAsFixed(2) ?? '0.00'}',
-                        style: const TextStyle(
+
+                // Fiyat Bilgisi (Android uyumlu düzeltildi)
+                if (!hasVariant)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '$_currency${widget.product.taxedPrice?.toStringAsFixed(2) ?? '0.00'}',
+                          style: const TextStyle(
                             fontSize: 14,
                             color: Colors.green,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(width: 8),
-                      if (!hasVariant)
-                      Text(
-                        'pcs- $_currency${widget.product.unitPrice?.toStringAsFixed(2) ?? '0.00'}',
-                        style: const TextStyle(fontSize: 11, color: Colors.grey),
-                      ) else Spacer(),
-                    ],
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'pcs- $_currency${widget.product.unitPrice?.toStringAsFixed(2) ?? '0.00'}',
+                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                // DEĞİŞİKLİK BURADA: Varyant yoksa miktar ve buton alanını göster
+                const Spacer(), // Kartın alt alanlarını tüm ürünlerde hizada tutar
+
+                // Alt Alan (Varyantlı veya Varyantsız)
                 if (!hasVariant) ...[
-                  const Spacer(), // Sadece varyant yoksa alt tarafı it
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Column(
@@ -187,7 +178,9 @@ class _ProductCardState extends State<ProductCard> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.orange,
                             minimumSize: const Size(double.infinity, 36),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
                           ),
                           onPressed: () => _addToCart(widget.product.id, quantity),
                           child: Text(Strings.addCart),
@@ -202,7 +195,10 @@ class _ProductCardState extends State<ProductCard> {
                               },
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 border: Border.all(color: Colors.grey[300]!),
                                 borderRadius: BorderRadius.circular(4),
@@ -219,33 +215,53 @@ class _ProductCardState extends State<ProductCard> {
                     ),
                   ),
                 ] else ...[
-                  // Varyant Varsa: Alt boşluğu kapatmak için "Seçenekleri Gör" butonu
-                  const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: Colors.blue.shade700),
-                        minimumSize: const Size(double.infinity, 36),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => B2bProductVariantPage(product: widget.product),
+                    child: Column(
+                      children: [
+                        Padding( // HTML içeriğine de padding ekleyelim
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Html(
+                            data: widget.product.description,
                           ),
-                        );
-                      },
-                      // Strings dosyanızdan dile duyarlı veriyi çekiyoruz
-                      child: Text(
-                        Strings.viewOptions ?? "Seçenekleri Gör",
-                        style: TextStyle(
-                          color: Colors.blue.shade700,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
                         ),
-                      ),
+                        // Display description here if hasVariant is true
+                     /*   Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: Text(
+                            widget.product.description,
+                            maxLines: 3, // Limit to 3 lines
+                            overflow: TextOverflow.ellipsis, // Add ellipsis if text overflows
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          ),
+                        ),*/
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.blue.shade700),
+                            minimumSize: const Size(double.infinity, 36),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    B2bProductVariantPage(product: widget.product),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            Strings.viewOptions ?? "Seçenekleri Gör",
+                            style: TextStyle(
+                              color: Colors.blue.shade700,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -269,7 +285,11 @@ class _ProductCardState extends State<ProductCard> {
                       const SizedBox(width: 4),
                       Text(
                         '$_cartQuantity',
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -280,6 +300,4 @@ class _ProductCardState extends State<ProductCard> {
       ),
     );
   }
-
-
 }

@@ -6,7 +6,7 @@ import '../models/product/ProductsResponseModel.dart';
 import '../models/product/VariantResponseModel.dart';
 
 class ProductService {
-  final String apiUrl = SessionManager().baseUrl+'B2bSale/productList';
+  final String apiUrl = SessionManager().baseUrl+'B2bSale/productList2';
 
 
 
@@ -59,22 +59,27 @@ class ProductService {
     required int productTemplateId,
     int priceListId = 1,
   }) async {
+    var WarehouseId = SessionManager().selectedWarehouseId;
+    var customerId = SessionManager().customerId;
     final response = await http.post(
-      Uri.parse(SessionManager().baseUrl + 'B2bSale/GetProductVariants'),
+      Uri.parse(SessionManager().baseUrl + 'B2bSale/GetProductVariants2'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'sessionId': sessionId,
         'ProductTemplateId': productTemplateId,
         'PriceListId': priceListId,
+        'WarehouseId': WarehouseId ?? 8,
+        'CustomerId': customerId ?? 8,
       }),
     );
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data['Control'] == 1) {
-        return (data['Data'] as List)
+        var res = (data['Data'] as List)
             .map((v) => VariantResponseModel.fromJson(v))
             .toList();
+        return res;
       }
       throw data['Message'] ?? "Hata oluştu";
     }

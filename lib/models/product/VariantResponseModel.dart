@@ -1,15 +1,19 @@
 class VariantResponseModel {
   final int variantId;
   final String variantName;
+  final String? variantDescription;
   final String? imageUrl;
   final double price;
+  final double? stcck;
   final List<VariantAttribute> attributes;
 
   VariantResponseModel({
     required this.variantId,
     required this.variantName,
+    required this.variantDescription,
     this.imageUrl,
     required this.price,
+    required this.stcck,
     required this.attributes,
   });
 
@@ -17,6 +21,8 @@ class VariantResponseModel {
     return VariantResponseModel(
       variantId: json['VariantId'],
       variantName: json['VariantName'],
+      variantDescription: json['VariantDescription'],
+      stcck: json['Stock'] ?? 0,
       imageUrl: json['ImageUrl'],
       price: json['Price'].toDouble(),
       attributes: (json['Attributes'] as List)

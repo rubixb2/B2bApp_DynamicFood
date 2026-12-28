@@ -46,7 +46,7 @@ class _ProductDetailPageState extends State<B2bProductDetailPage> {
                   child: Container(
                     height: 250,
                     width: double.infinity,
-                    color: Colors.grey[200],
+                  //  color: Colors.grey[200],
                     child: Image.network(
                       widget.product.imageUrl.isNotEmpty
                           ? widget.product.imageUrl
