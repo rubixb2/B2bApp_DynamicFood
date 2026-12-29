@@ -1,3 +1,4 @@
+import 'services/device_token_registration.dart';
 import 'package:flutter/material.dart';
 import 'package:odoosaleapp/B2bOrderListScreen.dart';
 import 'package:odoosaleapp/B2bProductPage.dart';
@@ -19,6 +20,7 @@ class B2bMainPage extends StatefulWidget {
 }
 
 class _B2bMainPageState extends State<B2bMainPage> {
+  final _deviceTokenRegistration = DeviceTokenRegistration();
   int _currentIndex = 0;
   final CartService _cartService = CartService();
   double _totalCartItems = 0; // Sepet sayısını tutacak değişken
@@ -34,8 +36,15 @@ class _B2bMainPageState extends State<B2bMainPage> {
 
 
   @override
+  void dispose() {
+    _deviceTokenRegistration.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
+    _deviceTokenRegistration.start();
     // Initialize pages
   /*  _pages.addAll([
       const B2bProductPage(),

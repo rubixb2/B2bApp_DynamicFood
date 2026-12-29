@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -22,36 +23,35 @@ class SplashPage extends StatefulWidget {
 
 }
 
-void setupFirebaseMessaging() async {
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
+Future<void> setupFirebaseMessaging() async {
+  try {
+    final messaging = FirebaseMessaging.instance;
+    final settings = await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    debugPrint('Bildirim izni: ${settings.authorizationStatus}');
 
-  // iOS için izin iste
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-  if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-    print('✅ Bildirim izni verildi');
-  } else {
-    print('❌ Bildirim izni verilmedi');
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        await messaging.getAPNSToken() == null) {
+      debugPrint(
+          'APNS token henüz hazır değil; FCM token daha sonra alınacak.');
+    } else {
+      final token = await messaging.getToken();
+      debugPrint('Firebase token hazır: ${token != null}');
+    }
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint('Ön planda bildirim alındı.');
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      debugPrint('Bildirim açıldı.');
+    });
+  } catch (e) {
+    debugPrint('Firebase Messaging başlatılamadı: $e');
   }
-  // Token al
-  String? token = await messaging.getToken();
-  print("📱 Firebase Token: $token");
-
-  // Foreground bildirim alma
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print('📬 Gelen mesaj: ${message.notification?.title}');
-  });
-
-  // Arka planda mesaj açıldığında
-  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    print('📨 Bildirim tıklanarak açıldı: ${message.data}');
-  });
 }
-
-
 
 class _SplashPageState extends State<SplashPage> {
 
@@ -425,7 +425,7 @@ class _SplashPageState extends State<SplashPage> {
           children: [
             // 🔽 LOGO BURADA
             Image(
-              image: AssetImage("assets/splash/splashlogo.png"),
+              image: AssetImage("assets/icon/splashlogo.png"),
               width: 120,
               height: 120,
             ),

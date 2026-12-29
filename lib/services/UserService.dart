@@ -1,3 +1,4 @@
+import 'device_token_registration.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:odoosaleapp/helpers/SessionManager.dart';
@@ -46,6 +47,7 @@ class UserService {
     return null;
   }
   Future<Map<String, dynamic>?> logout(String sessionId,int customerId) async {
+    final token = DeviceTokenRegistration.tokenForLogout(sessionId);
     final response = await http.post(
       Uri.parse(logoutUrl),
       headers: {
@@ -53,7 +55,8 @@ class UserService {
       },
       body: jsonEncode({
         'sessionId': sessionId,
-        'customerId' : customerId
+        'customerId': customerId,
+        if (token != null) 'fcmToken': token,
       }),
     );
 

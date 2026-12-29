@@ -9,10 +9,16 @@ import 'package:provider/provider.dart';
 import 'theme/theme.dart';
 
 
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  print('📩 Arka planda mesaj: ${message.messageId}');
+  try {
+    if (Firebase.apps.isEmpty) await Firebase.initializeApp();
+    debugPrint('Arka planda bildirim alındı.');
+  } catch (_) {
+    // Optional Firebase configuration must not break background startup.
+  }
 }
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(); // Firebase başlat

@@ -1,8 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'services/device_token_registration.dart';
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:odoosaleapp/helpers/FlushBar.dart';
 import 'package:odoosaleapp/services/UserService.dart';
 
@@ -102,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // 🔐 Firebase token al
     String? token = await messaging.getToken();
-    print("📲 Login sonrası FCM Token: $token");
+    debugPrint('Firebase token hazır: ${token != null}');
 
     if (token != null) {
       // Backend'e gönder (örnek)
@@ -188,23 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> sendTokenToBackend(String token) async {
-    // Kullanıcı ID, auth token vs. burada kullanılabilir
-    final response = await http.post(
-      Uri.parse(SessionManager().baseUrl+'B2bSale/SetFcmToken'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'token': token,
-        'sessionId': SessionManager().sessionId, // opsiyonel
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      print('✅ Token backend\'e başarıyla gönderildi.');
-    } else {
-      print('❌ Token gönderilemedi: ${response.body}');
-    }
+    await DeviceTokenRegistration.sendCurrentToken(token);
   }
 
   @override
